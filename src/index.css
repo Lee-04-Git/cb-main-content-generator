@@ -1,0 +1,389 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Futuristic Black Design System */
+@layer base {
+  :root {
+    /* Futuristic black/neon green palette */
+    --background: 220 13% 8%;
+    --foreground: 120 100% 85%;
+
+    --card: 220 13% 12%;
+    --card-foreground: 120 100% 85%;
+
+    --primary: 120 100% 50%;
+    --primary-foreground: 220 13% 8%;
+    --primary-hover: 120 100% 60%;
+    --primary-glow: 120 100% 50%;
+
+    --secondary: 220 13% 16%;
+    --secondary-foreground: 120 100% 85%;
+
+    --accent: 120 100% 45%;
+    --accent-foreground: 220 13% 8%;
+
+    --muted: 220 13% 14%;
+    --muted-foreground: 0 0% 60%;
+
+    --border: 120 100% 25%;
+    --input: 220 13% 16%;
+    --ring: 120 100% 50%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --radius: 0.75rem;
+
+    /* Neon gradients */
+    --gradient-neon: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    --gradient-subtle: linear-gradient(180deg, hsl(var(--card)), hsl(var(--background)));
+    --gradient-glow: linear-gradient(45deg, hsl(var(--primary-glow)), transparent);
+
+    /* Neon shadows */
+    --shadow-neon: 0 0 20px hsl(var(--primary) / 0.5);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.3);
+    --shadow-card: 0 8px 32px hsl(var(--primary) / 0.1);
+
+    /* Animations */
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --transition-glow: all 0.3s ease-in-out;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1, h2, h3 {
+    @apply text-foreground;
+    font-weight: 600;
+  }
+}
+
+@layer components {
+  /* Background bubbles animation */
+  .bubbles-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .bubble {
+    position: absolute;
+    background: hsl(var(--primary) / 0.1);
+    border-radius: 50%;
+    animation: float 8s infinite ease-in-out;
+  }
+
+  .bubble:nth-child(1) { animation-delay: 0s; }
+  .bubble:nth-child(2) { animation-delay: 1s; }
+  .bubble:nth-child(3) { animation-delay: 2s; }
+  .bubble:nth-child(4) { animation-delay: 3s; }
+  .bubble:nth-child(5) { animation-delay: 4s; }
+
+  /* Typewriter animation */
+  .typewriter-cursor::after {
+    content: '|';
+    color: hsl(var(--primary));
+    animation: blink 1s infinite;
+  }
+
+  /* Smooth slide transitions */
+  .slide-container {
+    position: relative;
+    min-height: 80vh;
+    overflow: hidden;
+  }
+
+  .slide-section {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: var(--transition-smooth);
+  }
+
+  .slide-section.active {
+    position: relative;
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .slide-section.prev {
+    transform: translateX(-100%);
+  }
+
+  /* Dashboard card styles */
+  .dashboard-card {
+    @apply relative overflow-hidden cursor-pointer;
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--border));
+    border-radius: calc(var(--radius) * 1.5);
+    transition: var(--transition-glow);
+    box-shadow: var(--shadow-card);
+  }
+
+  .dashboard-card:hover {
+    border-color: hsl(var(--primary));
+    box-shadow: var(--shadow-neon);
+    transform: translateY(-4px);
+  }
+
+  .dashboard-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: var(--gradient-glow);
+    transition: var(--transition-smooth);
+  }
+
+  .dashboard-card:hover::before {
+    left: 100%;
+  }
+
+  /* Futuristic button styles */
+  .btn-futuristic {
+    @apply relative overflow-hidden;
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--primary));
+    color: hsl(var(--primary));
+    font-weight: 600;
+    border-radius: var(--radius);
+    transition: var(--transition-glow);
+    box-shadow: 0 0 10px hsl(var(--primary) / 0.3);
+  }
+
+  .btn-futuristic:hover {
+    background: hsl(var(--primary) / 0.1);
+    box-shadow: var(--shadow-neon);
+    transform: translateY(-2px);
+  }
+
+  .btn-futuristic:active {
+    transform: translateY(0);
+  }
+
+  .btn-clear {
+    @apply bg-secondary text-secondary-foreground border-2;
+    border-color: hsl(var(--muted-foreground));
+    transition: var(--transition-glow);
+  }
+
+  .btn-clear:hover {
+    border-color: hsl(var(--primary));
+    color: hsl(var(--primary));
+    box-shadow: 0 0 15px hsl(var(--primary) / 0.2);
+  }
+
+  /* Futuristic card styles */
+  .futuristic-card {
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--border));
+    border-radius: calc(var(--radius) * 1.5);
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+
+  .futuristic-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gradient-neon);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  /* Futuristic spinner */
+  .futuristic-spinner {
+    width: 80px;
+    height: 80px;
+    border: 3px solid transparent;
+    border-top: 3px solid hsl(var(--primary));
+    border-right: 3px solid hsl(var(--primary));
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    box-shadow: var(--shadow-neon);
+  }
+
+  .futuristic-spinner::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    border: 2px solid hsl(var(--primary) / 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin 2s linear infinite reverse;
+  }
+
+  /* Navigation styles */
+  .nav-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: hsl(var(--background) / 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .nav-item {
+    @apply relative;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    border: none;
+    font-weight: 500;
+    transition: var(--transition-glow);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+  }
+
+  .nav-item.active {
+    color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.1);
+    box-shadow: 0 0 15px hsl(var(--primary) / 0.2);
+  }
+
+  .nav-item:hover:not(.active) {
+    color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.05);
+  }
+
+  /* Result card styles */
+  .result-card {
+    @apply futuristic-card;
+    border-left: 4px solid hsl(var(--primary));
+    animation: fadeInUp 0.5s ease-out;
+  }
+
+  .code-block {
+    background: hsl(var(--background));
+    color: hsl(var(--primary));
+    font-family: 'JetBrains Mono', monospace;
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--border));
+  }
+
+  /* Loading overlay */
+  .loading-overlay {
+    backdrop-filter: blur(8px);
+    background: hsl(var(--background) / 0.9);
+  }
+}
+
+@layer utilities {
+  .animate-fadeInUp {
+    animation: fadeInUp 0.5s ease-out;
+  }
+
+  .animate-slideInRight {
+    animation: slideInRight 0.6s ease-out;
+  }
+
+  .animate-bounce-gentle {
+    animation: bounceGentle 2s ease-in-out infinite;
+  }
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounceGentle {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.3;
+  }
+  25% {
+    transform: translateY(-20px) translateX(10px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-40px) translateX(-5px);
+    opacity: 0.4;
+  }
+  75% {
+    transform: translateY(-30px) translateX(-10px);
+    opacity: 0.5;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
