@@ -1,7 +1,7 @@
 // Modular API helper functions
 
 // Note: In production, these should be environment variables
-const GEMINI_API_KEY = "AIzaSyAQ3pBHRELTWYTlNe9wspLm7ZNhhyohdS4";
+const GEMINI_API_KEY = "AIzaSyBcsAR9Gho04djCUty-C2am5FR24br6Qhw";
 const STABILITY_API_KEY = "sk-HYjAASQRltDmaWaOSKUK5SoPMtwBDUbGJ2EmuxcYJKSKHpKw";
 
 export interface ApiResponse<T> {
@@ -10,10 +10,30 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
+// Helper function to estimate token count (rough approximation)
+function estimateTokenCount(text: string): number {
+  // Rough estimation: 1 token ≈ 4 characters for English text
+  return Math.ceil(text.length / 4);
+}
+
+// Helper function to validate prompt length
+function validatePromptLength(prompt: string, maxTokens: number = 30000): boolean {
+  const estimatedTokens = estimateTokenCount(prompt);
+  return estimatedTokens <= maxTokens;
+}
+
 export async function generateText(prompt: string): Promise<ApiResponse<string>> {
+  // Validate prompt length
+  if (!validatePromptLength(prompt)) {
+    return {
+      success: false,
+      error: "Prompt is too long. Please reduce the length of your input."
+    };
+  }
+
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -23,7 +43,7 @@ export async function generateText(prompt: string): Promise<ApiResponse<string>>
             temperature: 0.7,
             topK: 40,
             topP: 0.95,
-            maxOutputTokens: 1024,
+            maxOutputTokens: 4096, // Increased from 1024
           },
         }),
       }
@@ -31,19 +51,34 @@ export async function generateText(prompt: string): Promise<ApiResponse<string>>
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(
-        `API Error: ${response.status} - ${
-          errorData.error?.message || "Unknown error"
-        }`
-      );
+      const errorMessage = errorData.error?.message || "Unknown error";
+      
+      // Check for specific error types
+      if (errorMessage.includes("quota") || errorMessage.includes("QUOTA_EXCEEDED")) {
+        throw new Error("API quota exceeded. Please check your Gemini API usage limits.");
+      } else if (errorMessage.includes("token") || errorMessage.includes("TOKEN_LIMIT")) {
+        throw new Error("Token limit exceeded. Please reduce the length of your prompt or try again later.");
+      } else {
+        throw new Error(`API Error: ${response.status} - ${errorMessage}`);
+      }
     }
 
     const data = await response.json();
-    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+    
+    // Log the response for debugging
+    console.log('Gemini API Response:', data);
+    
+    if (data.candidates && 
+        data.candidates.length > 0 && 
+        data.candidates[0] && 
+        data.candidates[0].content && 
+        data.candidates[0].content.parts && 
+        data.candidates[0].content.parts.length > 0 &&
+        data.candidates[0].content.parts[0].text) {
       const generatedText = data.candidates[0].content.parts[0].text;
       return { success: true, data: generatedText };
     } else {
-      throw new Error("Invalid response format from API");
+      throw new Error(`Invalid response format from API. Response: ${JSON.stringify(data)}`);
     }
   } catch (error) {
     return { 
@@ -54,9 +89,17 @@ export async function generateText(prompt: string): Promise<ApiResponse<string>>
 }
 
 export async function generateCode(prompt: string): Promise<ApiResponse<string>> {
+  // Validate prompt length
+  if (!validatePromptLength(prompt)) {
+    return {
+      success: false,
+      error: "Prompt is too long. Please reduce the length of your input."
+    };
+  }
+
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -74,7 +117,7 @@ export async function generateCode(prompt: string): Promise<ApiResponse<string>>
             temperature: 0.3,
             topK: 40,
             topP: 0.95,
-            maxOutputTokens: 2048,
+            maxOutputTokens: 8192, // Increased from 2048 for code
           },
         }),
       }
@@ -82,19 +125,34 @@ export async function generateCode(prompt: string): Promise<ApiResponse<string>>
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(
-        `API Error: ${response.status} - ${
-          errorData.error?.message || "Unknown error"
-        }`
-      );
+      const errorMessage = errorData.error?.message || "Unknown error";
+      
+      // Check for specific error types
+      if (errorMessage.includes("quota") || errorMessage.includes("QUOTA_EXCEEDED")) {
+        throw new Error("API quota exceeded. Please check your Gemini API usage limits.");
+      } else if (errorMessage.includes("token") || errorMessage.includes("TOKEN_LIMIT")) {
+        throw new Error("Token limit exceeded. Please reduce the length of your prompt or try again later.");
+      } else {
+        throw new Error(`API Error: ${response.status} - ${errorMessage}`);
+      }
     }
 
     const data = await response.json();
-    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+    
+    // Log the response for debugging
+    console.log('Gemini API Response (Code):', data);
+    
+    if (data.candidates && 
+        data.candidates.length > 0 && 
+        data.candidates[0] && 
+        data.candidates[0].content && 
+        data.candidates[0].content.parts && 
+        data.candidates[0].content.parts.length > 0 &&
+        data.candidates[0].content.parts[0].text) {
       const generatedCode = data.candidates[0].content.parts[0].text;
       return { success: true, data: generatedCode };
     } else {
-      throw new Error("Invalid response format from API");
+      throw new Error(`Invalid response format from API. Response: ${JSON.stringify(data)}`);
     }
   } catch (error) {
     return { 
