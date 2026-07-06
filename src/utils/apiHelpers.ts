@@ -1,8 +1,8 @@
 // Modular API helper functions
 
-// Note: In production, these should be environment variables
-const GEMINI_API_KEY = "AIzaSyBcsAR9Gho04djCUty-C2am5FR24br6Qhw";
-const STABILITY_API_KEY = "sk-HYjAASQRltDmaWaOSKUK5SoPMtwBDUbGJ2EmuxcYJKSKHpKw";
+// Load API keys from environment variables
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+const STABILITY_API_KEY = import.meta.env.VITE_STABILITY_API_KEY;
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -23,6 +23,14 @@ function validatePromptLength(prompt: string, maxTokens: number = 30000): boolea
 }
 
 export async function generateText(prompt: string): Promise<ApiResponse<string>> {
+  // Check if API key is configured
+  if (!GEMINI_API_KEY) {
+    return {
+      success: false,
+      error: "Gemini API key is not configured. Please add VITE_GEMINI_API_KEY to your .env file."
+    };
+  }
+
   // Validate prompt length
   if (!validatePromptLength(prompt)) {
     return {
@@ -89,6 +97,14 @@ export async function generateText(prompt: string): Promise<ApiResponse<string>>
 }
 
 export async function generateCode(prompt: string): Promise<ApiResponse<string>> {
+  // Check if API key is configured
+  if (!GEMINI_API_KEY) {
+    return {
+      success: false,
+      error: "Gemini API key is not configured. Please add VITE_GEMINI_API_KEY to your .env file."
+    };
+  }
+
   // Validate prompt length
   if (!validatePromptLength(prompt)) {
     return {
@@ -163,6 +179,14 @@ export async function generateCode(prompt: string): Promise<ApiResponse<string>>
 }
 
 export async function generateImage(prompt: string): Promise<ApiResponse<string>> {
+  // Check if API key is configured
+  if (!STABILITY_API_KEY) {
+    return {
+      success: false,
+      error: "Stability AI API key is not configured. Please add VITE_STABILITY_API_KEY to your .env file."
+    };
+  }
+
   try {
     const response = await fetch(
       "https://api.stability.ai/v2beta/stable-image/generate/core",
